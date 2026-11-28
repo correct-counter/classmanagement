@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>学習サポートカウンター</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            -webkit-tap-highlight-color: transparent; /* タップ時のハイライトを消す */
+        }
+        /* ボタンを押したときの軽いアニメーション */
+        .btn-press:active {
+            transform: scale(0.95);
+        }
+        /* スクロールバーを隠す（タブ領域用） */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        
+        <!-- ヘッダー -->
+        <header class="text-center mb-4">
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-700">正誤カウンター</h1>
+        </header>
+
+        <!-- タブエリア -->
+        <div class="mb-6 border-b border-slate-200">
+            <div class="flex overflow-x-auto hide-scrollbar space-x-2 pb-2" id="tabs-container">
+                <!-- タブがここに動的に生成されます -->
+            </div>
+        </div>
+
+        <!-- 上段：〇△✕ カウンター -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8">
+            
+            <!-- 〇 カウンター -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center">
+                <h2 class="text-3xl font-bold text-green-600 mb-2">〇</h2>
+                <div class="text-6xl font-bold text-slate-800 mb-6 mt-2 cursor-pointer hover:bg-slate-100 rounded-xl px-4 py-2 transition-colors active:scale-95" id="count-correct" onclick="openNumberInput('correct')" title="タップして数値を直接入力">0</div>
+                <div class="flex space-x-4 w-full justify-center">
+                    <button onclick="updateCount('correct', -1)" class="btn-press flex-1 max-w-[80px] h-16 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-3xl flex items-center justify-center transition-colors">
+                        -
+                    </button>
+                    <button onclick="updateCount('correct', 1)" class="btn-press flex-1 max-w-[120px] h-16 rounded-xl bg-green-500 hover:bg-green-600 text-white font-bold text-4xl flex items-center justify-center transition-colors shadow-md shadow-green-500/30">
+                        +
+                    </button>
+                </div>
+            </div>
+
+            <!-- △ カウンター -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center">
+                <h2 class="text-3xl font-bold text-amber-500 mb-2">△</h2>
+                <div class="text-6xl font-bold text-slate-800 mb-6 mt-2 cursor-pointer hover:bg-slate-100 rounded-xl px-4 py-2 transition-colors active:scale-95" id="count-partial" onclick="openNumberInput('partial')" title="タップして数値を直接入力">0</div>
+                <div class="flex space-x-4 w-full justify-center">
+                    <button onclick="updateCount('partial', -1)" class="btn-press flex-1 max-w-[80px] h-16 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-3xl flex items-center justify-center transition-colors">
+                        -
+                    </button>
+                    <button onclick="updateCount('partial', 1)" class="btn-press flex-1 max-w-[120px] h-16 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-4xl flex items-center justify-center transition-colors shadow-md shadow-amber-500/30">
+                        +
+                    </button>
+                </div>
+            </div>
+
+            <!-- ✕ カウンター -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center">
+                <h2 class="text-3xl font-bold text-red-500 mb-2">✕</h2>
+                <div class="text-6xl font-bold text-slate-800 mb-6 mt-2 cursor-pointer hover:bg-slate-100 rounded-xl px-4 py-2 transition-colors active:scale-95" id="count-incorrect" onclick="openNumberInput('incorrect')" title="タップして数値を直接入力">0</div>
+                <div class="flex space-x-4 w-full justify-center">
+                    <button onclick="updateCount('incorrect', -1)" class="btn-press flex-1 max-w-[80px] h-16 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-3xl flex items-center justify-center transition-colors">
+                        -
+                    </button>
+                    <button onclick="updateCount('incorrect', 1)" class="btn-press flex-1 max-w-[120px] h-16 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-4xl flex items-center justify-center transition-colors shadow-md shadow-red-500/30">
+                        +
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 下段：自分で説明できた数 カウンター -->
+        <div class="max-w-md mx-auto mb-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center">
+                <h2 class="text-xl font-bold text-blue-600 mb-2 text-center leading-tight">自分で説明できた数</h2>
+                <div class="text-6xl font-bold text-slate-800 mb-6 mt-2 cursor-pointer hover:bg-slate-100 rounded-xl px-4 py-2 transition-colors active:scale-95" id="count-explained" onclick="openNumberInput('explained')" title="タップして数値を直接入力">0</div>
+                <div class="flex space-x-4 w-full justify-center">
+                    <button onclick="updateCount('explained', -1)" class="btn-press flex-1 max-w-[80px] h-16 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-3xl flex items-center justify-center transition-colors">
+                        -
+                    </button>
+                    <button onclick="updateCount('explained', 1)" class="btn-press flex-1 max-w-[120px] h-16 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-bold text-4xl flex items-center justify-center transition-colors shadow-md shadow-blue-500/30">
+                        +
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- メモ欄 -->
+        <div class="max-w-3xl mx-auto mb-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-xl font-bold text-slate-700 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    メモ
+                </h2>
+                <textarea id="memo-input" oninput="saveMemo()" class="w-full h-32 p-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y transition-shadow" placeholder="このタブに関するメモを自由に入力できます..."></textarea>
+            </div>
+        </div>
+
+        <!-- アクションボタン群 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 mb-8 max-w-3xl mx-auto">
+            <button onclick="openRenameModal()" class="btn-press py-3 px-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold text-sm shadow-sm transition-colors flex flex-col items-center justify-center">
+                タブ名変更
+            </button>
+            <button onclick="confirmReset()" class="btn-press py-3 px-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold text-sm shadow-sm transition-colors flex flex-col items-center justify-center">
+                カウントリセット
+            </button>
+            <button onclick="openDeleteTabModal()" id="btn-delete-tab" class="btn-press py-3 px-2 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-xl font-bold text-sm shadow-sm transition-colors flex flex-col items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                このタブを削除
+            </button>
+            <button onclick="openDeleteAllModal()" class="btn-press py-3 px-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-xl font-bold text-sm shadow-sm transition-colors flex flex-col items-center justify-center">
+                全タブ初期化
+            </button>
+        </div>
+
+    </div>
+
+    <!-- リセット確認用モーダル (alertの代わり) -->
+    <div id="reset-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300" id="reset-modal-content">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">確認</h3>
+            <p class="text-slate-600 mb-6">現在のタブのカウントを 0 にリセットしますか？この操作は元に戻せません。</p>
+            <div class="flex space-x-3">
+                <button onclick="closeModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors">
+                    キャンセル
+                </button>
+                <button onclick="resetAll()" class="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition-colors">
+                    リセットする
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- タブ名変更モーダル -->
+    <div id="rename-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300" id="rename-modal-content">
+            <h3 class="text-xl font-bold text-slate-800 mb-4">タブ名を変更</h3>
+            <input type="text" id="rename-input" class="w-full text-lg font-bold text-slate-800 bg-slate-100 border-2 border-slate-200 rounded-xl py-3 px-4 focus:outline-none focus:border-blue-500 mb-6" maxlength="20" placeholder="新しいタブ名">
+            <div class="flex space-x-3">
+                <button onclick="closeRenameModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors">キャンセル</button>
+                <button onclick="saveRenameModal()" class="flex-1 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl transition-colors shadow-md shadow-blue-500/30">変更する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- タブ削除確認モーダル -->
+    <div id="delete-tab-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300" id="delete-tab-modal-content">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">タブの削除</h3>
+            <p class="text-slate-600 mb-6">現在のタブを削除しますか？この操作は元に戻せません。</p>
+            <div class="flex space-x-3">
+                <button onclick="closeDeleteTabModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors">キャンセル</button>
+                <button onclick="executeDeleteTab()" class="flex-1 py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition-colors shadow-md shadow-orange-500/30">削除する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全タブ初期化モーダル -->
+    <div id="delete-all-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300" id="delete-all-modal-content">
+            <h3 class="text-xl font-bold text-red-600 mb-2">警告：全データの初期化</h3>
+            <p class="text-slate-600 mb-6">全てのタブと記録、メモを完全に削除して初期状態に戻しますか？<br><br><span class="font-bold text-red-500">※この操作は絶対に取り消せません。</span></p>
+            <div class="flex space-x-3">
+                <button onclick="closeDeleteAllModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors">キャンセル</button>
+                <button onclick="executeDeleteAll()" class="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors shadow-md shadow-red-600/30">全消去する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 直接数値入力用モーダル -->
+    <div id="number-input-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300" id="number-input-modal-content">
+            <h3 class="text-xl font-bold text-slate-800 mb-4">数値を入力</h3>
+            <input type="number" id="manual-number-input" class="w-full text-center text-4xl font-bold text-slate-800 bg-slate-100 border-2 border-slate-200 rounded-xl py-4 focus:outline-none focus:border-blue-500 mb-6" min="0" inputmode="numeric">
+            <div class="flex space-x-3">
+                <button onclick="closeNumberInput()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors">
+                    キャンセル
+                </button>
+                <button onclick="saveNumberInput()" class="flex-1 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl transition-colors shadow-md shadow-blue-500/30">
+                    設定する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ローカルストレージの保存キー
+        const STORAGE_KEY = 'juku-counter-data-v2';
+
+        // データ構造（タブ複数対応）
+        let appData = {
+            currentTabId: 1,
+            tabs: [
+                { id: 1, name: "タブ1", counts: { correct: 0, partial: 0, incorrect: 0, explained: 0 }, memo: "" }
+            ]
+        };
+
+        // 入力モーダル用の一時変数
+        let currentEditingType = null;
+
+        // ページ読み込み時にデータを復元
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderTabs();
+            updateAllDisplays();
+        });
+
+        // データをローカルストレージから読み込む
+        function loadData() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                try {
+                    const parsed = JSON.parse(savedData);
+                    // 正常な形式か確認
+                    if (parsed && parsed.tabs && Array.isArray(parsed.tabs)) {
+                        appData = parsed;
+                        // 古いデータ形式から移行された場合のmemoの補完
+                        appData.tabs.forEach(tab => {
+                            if (tab.memo === undefined) tab.memo = '';
+                        });
+                    }
+                } catch (e) {
+                    console.error('データの読み込みに失敗しました', e);
+                }
+            } else {
+                // 古いバージョン(タブなし)のデータがあれば引き継ぐ
+                const oldData = localStorage.getItem('juku-counter-data');
+                if (oldData) {
+                    try {
+                        const parsedOld = JSON.parse(oldData);
+                        if (parsedOld.correct !== undefined) {
+                            appData.tabs[0].counts = parsedOld;
+                        }
+                    } catch (e) {}
+                }
+            }
+        }
+
+        // データをローカルストレージに保存する
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        // 現在のタブのデータを取得
+        function getCurrentTab() {
+            return appData.tabs.find(t => t.id === appData.currentTabId) || appData.tabs[0];
+        }
+
+        // タブの描画
+        function renderTabs() {
+            const container = document.getElementById('tabs-container');
+            container.innerHTML = '';
+            
+            appData.tabs.forEach(tab => {
+                const isActive = tab.id === appData.currentTabId;
+                const btn = document.createElement('button');
+                btn.className = `whitespace-nowrap px-4 py-2 rounded-lg font-bold transition-colors ${isActive ? 'bg-slate-800 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`;
+                btn.innerText = tab.name;
+                btn.onclick = () => switchTab(tab.id);
+                container.appendChild(btn);
+            });
+
+            // 追加ボタン (10個未満の場合のみ表示)
+            if (appData.tabs.length < 10) {
+                const addBtn = document.createElement('button');
+                addBtn.className = 'whitespace-nowrap px-4 py-2 rounded-lg font-bold bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors flex items-center border border-blue-200';
+                addBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>追加';
+                addBtn.onclick = addTab;
+                container.appendChild(addBtn);
+            }
+
+            // タブが1つのときは「このタブを削除」ボタンを無効化する
+            const deleteTabBtn = document.getElementById('btn-delete-tab');
+            if (deleteTabBtn) {
+                deleteTabBtn.disabled = appData.tabs.length <= 1;
+            }
+        }
+
+        // タブの切り替え
+        function switchTab(id) {
+            appData.currentTabId = id;
+            saveData();
+            renderTabs();
+            updateAllDisplays();
+        }
+
+        // タブの追加
+        function addTab() {
+            if (appData.tabs.length >= 10) return;
+            const newId = Math.max(...appData.tabs.map(t => t.id), 0) + 1;
+            appData.tabs.push({
+                id: newId,
+                name: `タブ${newId}`,
+                counts: { correct: 0, partial: 0, incorrect: 0, explained: 0 },
+                memo: ""
+            });
+            switchTab(newId);
+        }
+
+        // カウントを更新する関数
+        function updateCount(type, amount) {
+            const currentTab = getCurrentTab();
+            // 0未満にはならないようにする
+            if (currentTab.counts[type] + amount >= 0) {
+                currentTab.counts[type] += amount;
+                document.getElementById(`count-${type}`).innerText = currentTab.counts[type];
+                saveData();
+                
+                // 少しだけ数字をアニメーションさせる
+                const el = document.getElementById(`count-${type}`);
+                el.style.transform = 'scale(1.2)';
+                el.style.color = amount > 0 ? '#10B981' : '#F43F5E';
+                setTimeout(() => {
+                    el.style.transform = 'scale(1)';
+                    el.style.color = '';
+                }, 150);
+                el.style.transition = 'all 0.15s ease-out';
+            }
+        }
+
+        // すべての表示を更新する
+        function updateAllDisplays() {
+            const currentTab = getCurrentTab();
+            document.getElementById('count-correct').innerText = currentTab.counts.correct;
+            document.getElementById('count-partial').innerText = currentTab.counts.partial;
+            document.getElementById('count-incorrect').innerText = currentTab.counts.incorrect;
+            document.getElementById('count-explained').innerText = currentTab.counts.explained;
+            document.getElementById('memo-input').value = currentTab.memo || '';
+        }
+
+        // メモの保存処理
+        function saveMemo() {
+            const currentTab = getCurrentTab();
+            currentTab.memo = document.getElementById('memo-input').value;
+            saveData();
+        }
+
+        // --- 直接数値入力モーダルの制御 ---
+        const numberModal = document.getElementById('number-input-modal');
+        const numberModalContent = document.getElementById('number-input-modal-content');
+        const numberInput = document.getElementById('manual-number-input');
+
+        function openNumberInput(type) {
+            currentEditingType = type;
+            const currentTab = getCurrentTab();
+            numberInput.value = currentTab.counts[type];
+            
+            numberModal.classList.remove('hidden');
+            setTimeout(() => {
+                numberModal.classList.remove('opacity-0');
+                numberModalContent.classList.remove('scale-95');
+                numberModalContent.classList.add('scale-100');
+                numberInput.focus();
+                numberInput.select();
+            }, 10);
+        }
+
+        function closeNumberInput() {
+            numberModal.classList.add('opacity-0');
+            numberModalContent.classList.remove('scale-100');
+            numberModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                numberModal.classList.add('hidden');
+                currentEditingType = null;
+            }, 300);
+        }
+
+        function saveNumberInput() {
+            if (!currentEditingType) return;
+            const currentTab = getCurrentTab();
+            let newValue = parseInt(numberInput.value, 10);
+            
+            if (isNaN(newValue) || newValue < 0) newValue = 0;
+            
+            currentTab.counts[currentEditingType] = newValue;
+            saveData();
+            updateAllDisplays();
+            closeNumberInput();
+        }
+
+        // Enterキーで保存
+        numberInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') saveNumberInput();
+        });
+
+        // --- リセットモーダル（確認ダイアログ）の制御 ---
+        const modal = document.getElementById('reset-modal');
+        const modalContent = document.getElementById('reset-modal-content');
+
+        function confirmReset() {
+            modal.classList.remove('hidden');
+            // 少し遅らせてopacityクラスを変更することでフェードイン効果
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300); // transition時間と合わせる
+        }
+
+        function resetAll() {
+            const currentTab = getCurrentTab();
+            currentTab.counts = { correct: 0, partial: 0, incorrect: 0, explained: 0 };
+            updateAllDisplays();
+            saveData();
+            closeModal();
+        }
+
+        // --- タブ名変更モーダルの制御 ---
+        const renameModal = document.getElementById('rename-modal');
+        const renameModalContent = document.getElementById('rename-modal-content');
+        const renameInput = document.getElementById('rename-input');
+
+        function openRenameModal() {
+            const currentTab = getCurrentTab();
+            renameInput.value = currentTab.name;
+            renameModal.classList.remove('hidden');
+            setTimeout(() => {
+                renameModal.classList.remove('opacity-0');
+                renameModalContent.classList.remove('scale-95');
+                renameModalContent.classList.add('scale-100');
+                renameInput.focus();
+                renameInput.select();
+            }, 10);
+        }
+
+        function closeRenameModal() {
+            renameModal.classList.add('opacity-0');
+            renameModalContent.classList.remove('scale-100');
+            renameModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                renameModal.classList.add('hidden');
+            }, 300);
+        }
+
+        function saveRenameModal() {
+            const newName = renameInput.value.trim();
+            if (newName) {
+                const currentTab = getCurrentTab();
+                currentTab.name = newName;
+                saveData();
+                renderTabs();
+            }
+            closeRenameModal();
+        }
+
+        renameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') saveRenameModal();
+        });
+
+        // --- タブ削除モーダルの制御 ---
+        const deleteTabModal = document.getElementById('delete-tab-modal');
+        const deleteTabModalContent = document.getElementById('delete-tab-modal-content');
+
+        function openDeleteTabModal() {
+            if (appData.tabs.length <= 1) return; // 1つしかない場合は開かない
+            deleteTabModal.classList.remove('hidden');
+            setTimeout(() => {
+                deleteTabModal.classList.remove('opacity-0');
+                deleteTabModalContent.classList.remove('scale-95');
+                deleteTabModalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeDeleteTabModal() {
+            deleteTabModal.classList.add('opacity-0');
+            deleteTabModalContent.classList.remove('scale-100');
+            deleteTabModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                deleteTabModal.classList.add('hidden');
+            }, 300);
+        }
+
+        function executeDeleteTab() {
+            // 現在のタブを配列から除外
+            appData.tabs = appData.tabs.filter(t => t.id !== appData.currentTabId);
+            // 最初にあるタブに切り替え
+            appData.currentTabId = appData.tabs[0].id;
+            saveData();
+            renderTabs();
+            updateAllDisplays();
+            closeDeleteTabModal();
+        }
+
+        // --- 全タブ初期化モーダルの制御 ---
+        const deleteAllModal = document.getElementById('delete-all-modal');
+        const deleteAllModalContent = document.getElementById('delete-all-modal-content');
+
+        function openDeleteAllModal() {
+            deleteAllModal.classList.remove('hidden');
+            setTimeout(() => {
+                deleteAllModal.classList.remove('opacity-0');
+                deleteAllModalContent.classList.remove('scale-95');
+                deleteAllModalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeDeleteAllModal() {
+            deleteAllModal.classList.add('opacity-0');
+            deleteAllModalContent.classList.remove('scale-100');
+            deleteAllModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                deleteAllModal.classList.add('hidden');
+            }, 300);
+        }
+
+        function executeDeleteAll() {
+            // タブ配列と選択状態を完全に初期化
+            appData.tabs = [
+                { id: 1, name: "タブ1", counts: { correct: 0, partial: 0, incorrect: 0, explained: 0 }, memo: "" }
+            ];
+            appData.currentTabId = 1;
+            saveData();
+            renderTabs();
+            updateAllDisplays();
+            closeDeleteAllModal();
+        }
+    </script>
+</body>
+</html>
